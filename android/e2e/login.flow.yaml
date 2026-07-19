@@ -1,0 +1,25 @@
+appId: com.fin.support
+---
+# Fin Support Android — login smoke flow
+# Taps the "Customer" demo-fill button then signs in, verifies the Dashboard loads.
+
+- launchApp:
+    clearState: true
+
+- waitForAnimationsToEnd
+
+# Tap the Customer quick-fill button (fills email + password fields)
+- tapOn:
+    id: "demo-fill-customer"
+
+- waitForAnimationsToEnd
+
+# Submit the login form
+- tapOn:
+    id: "login-submit"
+
+- waitForAnimationsToEnd
+
+# Verify we reached the Dashboard
+- assertVisible:
+    text: "Dashboard"

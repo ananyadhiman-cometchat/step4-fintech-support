@@ -1,0 +1,27 @@
+# Android build artefacts
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+*.ap_
+
+# Module build outputs
+app/build/
+
+# Keystore
+*.jks
+*.keystore
+
+# IntelliJ / Android Studio
+*.iws
+out/
+
+# Gradle wrapper (jar is auto-downloaded by gradlew)
+gradle/wrapper/gradle-wrapper.jar

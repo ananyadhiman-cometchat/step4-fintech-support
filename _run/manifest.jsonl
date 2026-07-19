@@ -1,0 +1,8 @@
+{"ts": "2026-07-19T18:37:53Z", "runId": "run-20260719T183753Z-39249", "waveId": null, "slug": "fin", "stage": "provision-app", "evt": "stage_start"}
+{"ts": "2026-07-19T18:42:16Z", "runId": "run-20260719T183753Z-39249", "waveId": null, "slug": "fin", "stage": "provision-app", "evt": "stage_end", "exit": 0, "durationS": 262.6}
+{"ts": "2026-07-19T18:47:11Z", "runId": "run-20260719T184711Z-39853", "waveId": null, "slug": "fin", "stage": "preflight", "evt": "stage_start"}
+{"ts": "2026-07-19T18:50:44Z", "runId": "run-20260719T184711Z-39853", "waveId": null, "slug": "fin", "stage": "preflight", "evt": "spec_depth", "attempt": 0, "ok": true, "missing": []}
+{"ts": "2026-07-19T18:50:44Z", "runId": "run-20260719T184711Z-39853", "waveId": null, "slug": "fin", "stage": "preflight", "evt": "stage_end", "exit": 0, "durationS": 212.8}
+{"ts": "2026-07-19T18:52:19Z", "runId": "run-20260719T185219Z-40273", "waveId": null, "slug": "fin", "stage": "build", "evt": "stage_start"}
+{"ts": "2026-07-19T19:59:08Z", "runId": "run-20260719T185219Z-40273", "waveId": null, "slug": "fin", "stage": "build", "evt": "stage_end", "exit": 2, "durationS": 4009.1}
+{"ts": "2026-07-19T20:08:22Z", "runId": "run-20260719T200822Z-44734", "waveId": null, "slug": "fin", "stage": "build", "evt": "stage_start"}

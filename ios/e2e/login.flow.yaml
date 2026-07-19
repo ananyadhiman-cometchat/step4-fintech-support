@@ -1,0 +1,15 @@
+appId: io.fin.FinSupport
+---
+- launchApp
+- assertVisible:
+    text: "Welcome Back"
+- tapOn:
+    text: "Customer"
+    optional: false
+- assertVisible:
+    id: "email-input"
+- tapOn:
+    id: "login-submit"
+- assertVisible:
+    text: "Dashboard"
+    timeout: 10000
