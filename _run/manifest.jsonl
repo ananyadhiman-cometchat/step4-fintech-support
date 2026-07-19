@@ -8,3 +8,6 @@
 {"ts": "2026-07-19T20:08:22Z", "runId": "run-20260719T200822Z-44734", "waveId": null, "slug": "fin", "stage": "build", "evt": "stage_start"}
 {"ts": "2026-07-19T20:18:18Z", "runId": "run-20260719T200822Z-44734", "waveId": null, "slug": "fin", "stage": "build", "evt": "stage_end", "exit": 0, "durationS": 596.7}
 {"ts": "2026-07-19T20:18:46Z", "runId": "run-20260719T201846Z-45580", "waveId": null, "slug": "fin", "stage": "containerize", "evt": "stage_start"}
+{"ts": "2026-07-19T20:20:26Z", "runId": "run-20260719T201846Z-45580", "waveId": null, "slug": "fin", "stage": "containerize", "evt": "stage_end", "exit": 0, "durationS": 99.8}
+{"ts": "2026-07-19T20:20:55Z", "runId": "run-20260719T202055Z-45753", "waveId": null, "slug": "fin", "stage": "boot", "evt": "stage_start"}
+{"ts": "2026-07-19T20:23:04Z", "runId": "run-20260719T202055Z-45753", "waveId": null, "slug": "fin", "stage": "boot", "evt": "stage_end", "exit": 2, "durationS": 128.6}
