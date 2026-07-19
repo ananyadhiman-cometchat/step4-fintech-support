@@ -6,3 +6,5 @@
 {"ts": "2026-07-19T18:52:19Z", "runId": "run-20260719T185219Z-40273", "waveId": null, "slug": "fin", "stage": "build", "evt": "stage_start"}
 {"ts": "2026-07-19T19:59:08Z", "runId": "run-20260719T185219Z-40273", "waveId": null, "slug": "fin", "stage": "build", "evt": "stage_end", "exit": 2, "durationS": 4009.1}
 {"ts": "2026-07-19T20:08:22Z", "runId": "run-20260719T200822Z-44734", "waveId": null, "slug": "fin", "stage": "build", "evt": "stage_start"}
+{"ts": "2026-07-19T20:18:18Z", "runId": "run-20260719T200822Z-44734", "waveId": null, "slug": "fin", "stage": "build", "evt": "stage_end", "exit": 0, "durationS": 596.7}
+{"ts": "2026-07-19T20:18:46Z", "runId": "run-20260719T201846Z-45580", "waveId": null, "slug": "fin", "stage": "containerize", "evt": "stage_start"}

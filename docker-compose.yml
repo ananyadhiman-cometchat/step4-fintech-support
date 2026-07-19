@@ -1,0 +1,30 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8000"
+    environment:
+      PORT: "8000"
+      DATABASE_URL: "jdbc:h2:mem:findb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE"
+      DATABASE_DRIVER: "org.h2.Driver"
+      DATABASE_USERNAME: "sa"
+      DATABASE_PASSWORD: ""
+      JWT_SECRET: "6669e43de68291e3e7a4af8b1e3c2d4f5a9b8c7d2e1f0a3b4c5d6e7f8a9b0c1"
+      JWT_EXPIRATION_MS: "86400000"
+      SEED_PASSWORD: "Fin@seed2026!"
+      SEED_ENABLED: "true"
+      CORS_ALLOWED_ORIGINS: "http://localhost:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  web:
+    build: ./web
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
