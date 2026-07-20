@@ -10,7 +10,7 @@ final class UserViewModel: ObservableObject {
         guard !searchText.isEmpty else { return users }
         return users.filter {
             $0.name.localizedCaseInsensitiveContains(searchText) ||
-            $0.email.localizedCaseInsensitiveContains(searchText)
+            ($0.email ?? "").localizedCaseInsensitiveContains(searchText)
         }
     }
 

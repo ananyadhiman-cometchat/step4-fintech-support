@@ -11,3 +11,15 @@
 {"ts": "2026-07-19T20:20:26Z", "runId": "run-20260719T201846Z-45580", "waveId": null, "slug": "fin", "stage": "containerize", "evt": "stage_end", "exit": 0, "durationS": 99.8}
 {"ts": "2026-07-19T20:20:55Z", "runId": "run-20260719T202055Z-45753", "waveId": null, "slug": "fin", "stage": "boot", "evt": "stage_start"}
 {"ts": "2026-07-19T20:23:04Z", "runId": "run-20260719T202055Z-45753", "waveId": null, "slug": "fin", "stage": "boot", "evt": "stage_end", "exit": 2, "durationS": 128.6}
+{"ts": "2026-07-19T20:38:10Z", "runId": "run-20260719T203810Z-46714", "waveId": null, "slug": "fin", "stage": "boot", "evt": "stage_start"}
+{"ts": "2026-07-19T20:38:26Z", "runId": "run-20260719T203810Z-46714", "waveId": null, "slug": "fin", "stage": "boot", "evt": "stage_end", "exit": 0, "durationS": 16.9}
+{"ts": "2026-07-19T20:38:50Z", "runId": "run-20260719T203850Z-46862", "waveId": null, "slug": "fin", "stage": "demo", "evt": "stage_start"}
+{"ts": "2026-07-19T20:41:30Z", "runId": "run-20260719T203850Z-46862", "waveId": null, "slug": "fin", "stage": "demo", "evt": "stage_end", "exit": 0, "durationS": 159.9}
+{"ts": "2026-07-19T20:47:13Z", "runId": "run-20260719T204713Z-48366", "waveId": null, "slug": "fin", "stage": "demo", "evt": "stage_start"}
+{"ts": "2026-07-19T20:51:24Z", "runId": "run-20260719T204713Z-48366", "waveId": null, "slug": "fin", "stage": "demo", "evt": "stage_end", "exit": 2, "durationS": 251.3}
+{"ts": "2026-07-19T21:00:36Z", "runId": "run-20260719T210036Z-50484", "waveId": null, "slug": "fin", "stage": "demo", "evt": "stage_start"}
+{"ts": "2026-07-19T21:05:37Z", "runId": "run-20260719T210036Z-50484", "waveId": null, "slug": "fin", "stage": "demo", "evt": "stage_end", "exit": 2, "durationS": 301.4}
+{"ts": "2026-07-19T21:10:48Z", "runId": "run-20260719T211048Z-52444", "waveId": null, "slug": "fin", "stage": "demo", "evt": "stage_start"}
+{"ts": "2026-07-19T21:18:48Z", "runId": "run-20260719T211048Z-52444", "waveId": null, "slug": "fin", "stage": "demo", "evt": "stage_end", "exit": 0, "durationS": 479.4}
+{"ts": "2026-07-19T21:20:01Z", "runId": "run-20260719T212001Z-54110", "waveId": null, "slug": "fin", "stage": "demo", "evt": "stage_start"}
+{"ts": "2026-07-19T21:27:39Z", "runId": "run-20260719T212001Z-54110", "waveId": null, "slug": "fin", "stage": "demo", "evt": "stage_end", "exit": 0, "durationS": 457.7}

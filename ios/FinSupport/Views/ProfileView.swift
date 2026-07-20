@@ -22,7 +22,9 @@ struct ProfileView: View {
 
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(user.name).font(.headline)
-                                Text(user.email).font(.subheadline).foregroundStyle(.secondary)
+                                if let email = user.email {   // absent on the auth-response user
+                                    Text(email).font(.subheadline).foregroundStyle(.secondary)
+                                }
                                 Text(user.role.displayName)
                                     .font(.caption.weight(.semibold))
                                     .padding(.horizontal, 8).padding(.vertical, 3)
@@ -128,7 +130,9 @@ struct UserRowView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(user.name).font(.subheadline.weight(.medium))
-                Text(user.email).font(.caption).foregroundStyle(.secondary)
+                if let email = user.email {   // absent on the auth-response user
+                    Text(email).font(.caption).foregroundStyle(.secondary)
+                }
             }
             Spacer()
             Text(user.role.displayName)

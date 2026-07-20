@@ -5,7 +5,11 @@ import Foundation
 struct User: Codable, Identifiable, Equatable {
     let id: String
     let name: String
-    let email: String
+    // OPTIONAL by contract: the auth response is {uid,name,role,avatar_url} with NO email (spec §REST),
+    // while /api/users DOES include it. Declaring this non-optional made every login fail to decode
+    // ("The data couldn't be read because it is missing"). Android models the same split correctly via a
+    // separate UserSummary for auth.
+    let email: String?
     let role: UserRole
     let avatarUrl: String?
 
