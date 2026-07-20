@@ -23,3 +23,5 @@
 {"ts": "2026-07-19T21:18:48Z", "runId": "run-20260719T211048Z-52444", "waveId": null, "slug": "fin", "stage": "demo", "evt": "stage_end", "exit": 0, "durationS": 479.4}
 {"ts": "2026-07-19T21:20:01Z", "runId": "run-20260719T212001Z-54110", "waveId": null, "slug": "fin", "stage": "demo", "evt": "stage_start"}
 {"ts": "2026-07-19T21:27:39Z", "runId": "run-20260719T212001Z-54110", "waveId": null, "slug": "fin", "stage": "demo", "evt": "stage_end", "exit": 0, "durationS": 457.7}
+{"ts": "2026-07-20T05:56:20Z", "runId": "run-20260720T055620Z-87896", "waveId": null, "slug": "fin", "stage": "teardown", "evt": "stage_start"}
+{"ts": "2026-07-20T05:56:28Z", "runId": "run-20260720T055620Z-87896", "waveId": null, "slug": "fin", "stage": "teardown", "evt": "stage_end", "exit": 0, "durationS": 7.9}

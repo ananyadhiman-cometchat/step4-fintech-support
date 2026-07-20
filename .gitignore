@@ -37,6 +37,11 @@ local.properties
 .env.cometchat
 cometchat-app-config.json
 
+# Local agent tooling, not app source: .claude/skills/* are SYMLINKS into this machine's
+# cometchat-skills checkout. Tracked, they push ~120 broken symlinks to the PUBLIC use-case repo and
+# leak the local absolute path (/Users/<name>/...). They stay on disk for codegen either way.
+.claude/
+
 # Pipeline / demo artifacts (not app source)
 _demo/
 _logs/
