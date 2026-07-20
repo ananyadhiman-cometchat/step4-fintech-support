@@ -373,7 +373,11 @@ async function loadNotes() {
   notesState.loading = true
   try {
     const { data } = await listNotes(id)
-    notes.value = data.data
+    // /api/tickets/{id}/notes returns a BARE array (both mobile clients decode it that way);
+    // reading `data.data` yielded undefined, and the `!notes.length` guard below then threw
+    // "Cannot read properties of undefined (reading 'length')", blanking the whole detail page.
+    // Accept either shape so an enveloped response would not break it either.
+    notes.value = Array.isArray(data) ? data : (data?.data ?? [])
   } finally {
     notesState.loading = false
   }

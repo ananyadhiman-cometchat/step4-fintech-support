@@ -17,6 +17,11 @@ struct TransactionDetailView: View {
                 }
             } else if let tx = vm.transaction {
                 detailContent(tx)
+            } else {
+                // Same defect as TicketDetailView: with no `else` the initial state
+                // (isLoading=false / transaction=nil / errorMessage=nil) resolved to an EmptyView,
+                // so the screen was blank and `.task` had no view to attach to — load() never ran.
+                ScrollView { DetailSkeletonView() }
             }
         }
         .navigationTitle("Transaction")

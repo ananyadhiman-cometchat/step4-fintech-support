@@ -21,6 +21,12 @@ struct TicketDetailView: View {
                 }
             } else if let ticket = vm.ticket {
                 ticketContent(ticket)
+            } else {
+                // NEVER leave this Group without a branch. The initial state is
+                // isLoading=false / ticket=nil / errorMessage=nil, so with no `else` the Group
+                // resolved to an EmptyView: the screen rendered blank AND, with no view to appear,
+                // `.task` never fired — so load() never ran and it stayed blank forever.
+                ScrollView { DetailSkeletonView() }
             }
         }
         .navigationTitle("Ticket")

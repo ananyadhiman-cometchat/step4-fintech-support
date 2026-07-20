@@ -37,7 +37,12 @@ public class TicketDto {
         return TicketDto.builder()
                 .id(t.getId())
                 .title(t.getTitle())
-                .description(t.getDescription())
+                // NEVER emit null for a spec-required string. `description` is non-nullable in the
+                // shared contract (spec §3.1), and clients model it that way: a null crashed the
+                // Android client (non-null Kotlin field -> NPE) and failed iOS decoding outright
+                // ("Couldn't load tickets"). Coerce at the contract boundary so a ticket created
+                // without a description can never break a client again.
+                .description(t.getDescription() != null ? t.getDescription() : "")
                 .category(t.getCategory().name())
                 .priority(t.getPriority().name())
                 .status(t.getStatus().name())
