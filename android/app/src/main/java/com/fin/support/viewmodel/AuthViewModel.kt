@@ -2,6 +2,7 @@ package com.fin.support.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cometchat.uikit.core.CometChatUIKit
 import com.fin.support.data.model.CurrentUser
 import com.fin.support.data.model.Result
 import com.fin.support.data.repository.AuthRepository
@@ -9,6 +10,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -26,6 +28,10 @@ class AuthViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState
+
+    // True once CometChat has a logged-in user (either restored or freshly authenticated).
+    private val _cometChatReady = MutableStateFlow(CometChatUIKit.getLoggedInUser() != null)
+    val cometChatReady: StateFlow<Boolean> = _cometChatReady.asStateFlow()
 
     val currentUser: StateFlow<CurrentUser?> = combine(
         authRepository.getToken(),
@@ -59,6 +65,7 @@ class AuthViewModel @Inject constructor(
             _uiState.value = AuthUiState(isLoading = true)
             when (val result = authRepository.login(email.trim(), password)) {
                 is Result.Success -> {
+                    _cometChatReady.value = CometChatUIKit.getLoggedInUser() != null
                     _uiState.value = AuthUiState()
                     onSuccess()
                 }
@@ -72,8 +79,21 @@ class AuthViewModel @Inject constructor(
     fun logout(onComplete: () -> Unit) {
         viewModelScope.launch {
             authRepository.logout()
+            _cometChatReady.value = false
             _uiState.value = AuthUiState()
             onComplete()
+        }
+    }
+
+    /**
+     * Re-login to CometChat using stored auth token if the SDK session expired.
+     * Called lazily when the chat screen is first opened after an app restart.
+     */
+    fun ensureCometChatLogin() {
+        if (_cometChatReady.value) return
+        viewModelScope.launch {
+            authRepository.ensureCometChatLogin()
+            _cometChatReady.value = CometChatUIKit.getLoggedInUser() != null
         }
     }
 

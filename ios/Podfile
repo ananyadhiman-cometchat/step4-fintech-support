@@ -1,0 +1,18 @@
+platform :ios, '17.0'
+use_frameworks!
+
+target 'FinSupport' do
+  pod 'CometChatUIKitSwift', '~> 5.1'
+  pod 'CometChatCallsSDK', '~> 5.0'   # calls ENGINE — without it initiateCall fails 'Framework not installed'
+  pod 'CometChatStarscream', :podspec => 'CometChatStarscream.podspec'  # I7: companion module, not bundled by the SDK pod
+  pod 'CometChatCardsSwift', '~> 1.1'                                    # I7: companion module, not pulled transitively
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['ENABLE_USER_SCRIPT_SANDBOXING'] = 'NO'
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '17.0'
+    end
+  end
+end

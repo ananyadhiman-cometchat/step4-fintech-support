@@ -11,15 +11,21 @@
     "test:e2e:smoke": "playwright test -g @smoke"
   },
   "dependencies": {
+    "@cometchat/calls-sdk-javascript": "^5.0.2",
+    "@cometchat/chat-uikit-react": "^6.5.3",
     "axios": "^1.7.2",
     "lucide-vue-next": "^0.408.0",
     "pinia": "^2.1.7",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
     "vue": "^3.4.29",
     "vue-router": "^4.3.3"
   },
   "devDependencies": {
     "@playwright/test": "^1.44.1",
     "@types/node": "^20.14.9",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-vue": "^5.0.5",
     "typescript": "^5.4.5",
     "vite": "^5.3.3",

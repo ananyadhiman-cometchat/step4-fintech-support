@@ -346,3 +346,50 @@ tbody tr:hover {
   flex-wrap: wrap;
   margin-bottom: 16px;
 }
+
+/*
+  CometChatMessageList scroll fix.
+  The kit renders a .cometchat wrapper as the outermost node inside
+  .cc-msg-list. Without these two lines the wrapper's height: 100%
+  resolves to auto (indefinite parent) and messages grow/clip instead
+  of scrolling. Both lines are required (verified v6.5).
+*/
+.cc-msg-list {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.cc-msg-list > .cometchat {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* CometChat call overlay — makes incoming/outgoing/ongoing call surfaces
+   cover the full viewport regardless of their mount point in the DOM tree. */
+:root {
+  --cometchat-calls-incoming-call-height: 100vh;
+  --cometchat-calls-outgoing-call-height: 100vh;
+  --cometchat-calls-ongoing-call-height: 100vh;
+}
+
+.cometchat-incoming-call,
+.cometchat-outgoing-call,
+.cometchat-ongoing-call {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 9999 !important;
+}
+
+/* CometChat calls-SDK gap (self-heal): the video-tile grid is sized with an inline
+   height: calc(100% - var(--cometchat-calls-call-footer-height) - var(--cometchat-calls-call-header-height))
+   but the SDK references those two custom properties and NEVER defines them. An undefined var() in calc()
+   is invalid at computed-value time → height computes to 0px → the ongoing-call grid collapses → the SDK's
+   ResizeObserver throws "Container dimensions and number of tiles must be positive" and the call renders
+   collapsed. Defining the vars makes the calc resolve to a positive height. */
+:root {
+  --cometchat-calls-call-header-height: 60px;
+  --cometchat-calls-call-footer-height: 80px;
+}

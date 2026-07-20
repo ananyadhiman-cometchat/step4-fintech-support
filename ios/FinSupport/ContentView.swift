@@ -1,13 +1,18 @@
 import SwiftUI
+import CometChatUIKitSwift
 
 struct ContentView: View {
     @ObservedObject private var authService = AuthService.shared
 
     var body: some View {
-        if authService.isAuthenticated {
-            MainTabView()
-        } else {
-            LoginView()
+        ZStack {
+            if authService.isAuthenticated {
+                MainTabView()
+            } else {
+                LoginView()
+            }
+            // Foreground incoming-call overlay (handles calls when app is active)
+            IncomingCallView()
         }
     }
 }
@@ -33,4 +38,13 @@ struct MainTabView: View {
                 .tabItem { Label("Profile", systemImage: "person") }
         }
     }
+}
+
+// MARK: - Foreground incoming-call host
+
+struct IncomingCallView: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> CometChatIncomingCall {
+        CometChatIncomingCall()
+    }
+    func updateUIViewController(_ uiViewController: CometChatIncomingCall, context: Context) {}
 }

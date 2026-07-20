@@ -19,4 +19,21 @@ enum AppConfig {
         (role: "Admin",    email: "admin@fin.io",       password: "Fin@seed2026!"),
         (role: "Guest",    email: "eve.guest@fin.io",   password: "Fin@seed2026!")
     ]
+
+    // MARK: - CometChat
+    static let cometchatAppID: String? = {
+        (Bundle.main.infoDictionary?["COMETCHAT_APP_ID"] as? String)
+            .flatMap { $0.isEmpty ? nil : $0 }
+    }()
+
+    static let cometchatAuthKey: String? = {
+        (Bundle.main.infoDictionary?["COMETCHAT_AUTH_KEY"] as? String)
+            .flatMap { $0.isEmpty ? nil : $0 }
+    }()
+
+    static let cometchatRegion: String? = {
+        (Bundle.main.infoDictionary?["COMETCHAT_REGION"] as? String)
+            .flatMap { $0.isEmpty ? nil : $0 }
+            ?? "us"
+    }()
 }

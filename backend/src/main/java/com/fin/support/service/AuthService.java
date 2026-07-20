@@ -21,6 +21,7 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final CometChatService cometChatService;
 
     public AuthResponse login(AuthRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
@@ -69,9 +70,13 @@ public class AuthService {
 
     private AuthResponse buildResponse(User user) {
         String token = jwtService.generateToken(user.getUid(), user.getRole().name());
+        // Provision user in CometChat (idempotent — 409 = already exists = ok) and mint
+        // a fresh auth token. Runs on both login and signup so seeded/demo accounts that
+        // exist only in the app DB self-heal into CometChat on first login.
+        String cometChatAuthToken = cometChatService.provisionAndGetToken(user);
         return AuthResponse.builder()
                 .token(token)
-                .cometchatAuthToken("")
+                .cometchatAuthToken(cometChatAuthToken)
                 .user(AuthResponse.UserDto.builder()
                         .uid(user.getUid())
                         .name(user.getName())

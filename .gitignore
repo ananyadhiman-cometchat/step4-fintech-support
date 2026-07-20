@@ -22,9 +22,13 @@ ios/Pods/
 .expo/
 .kotlin/
 
-# Web build output
+# Web build output. `dist/` is Vite/Vue's (and Angular's) output dir — tracked, it churns 100+
+# content-hashed asset files on EVERY build and bloats the public repo. The web Dockerfile builds it
+# inside the image (`npm run build` → COPY --from=builder /app/dist), so it is never needed in git.
 .next/
 out/
+dist/
+**/dist/
 
 # Secrets — build-time creds are injected by the pipeline (mobile.write_cometchat_env). Commit only .example.
 .env
@@ -43,6 +47,7 @@ cometchat-app-config.json
 .claude/
 
 # Pipeline / demo artifacts (not app source)
+_run/
 _demo/
 _logs/
 _reports/

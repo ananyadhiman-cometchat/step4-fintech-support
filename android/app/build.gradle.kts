@@ -40,6 +40,18 @@ android {
             "boolean", "ENABLE_DEMO_LOGINS",
             "${localProps.getProperty("ENABLE_DEMO_LOGINS", "true")}"
         )
+        buildConfigField(
+            "String", "COMETCHAT_APP_ID",
+            "\"${localProps.getProperty("cometchat.appId", "")}\""
+        )
+        buildConfigField(
+            "String", "COMETCHAT_REGION",
+            "\"${localProps.getProperty("cometchat.region", "us")}\""
+        )
+        buildConfigField(
+            "String", "COMETCHAT_AUTH_KEY",
+            "\"${localProps.getProperty("cometchat.authKey", "")}\""
+        )
     }
 
     buildTypes {
@@ -110,6 +122,10 @@ dependencies {
 
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
+    // CometChat UIKit v6 (Compose) + peer Calls SDK (required — W1)
+    implementation("com.cometchat:chatuikit-compose-android:6.0.+")
+    implementation("com.cometchat:calls-sdk-android:5.0.+")
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")

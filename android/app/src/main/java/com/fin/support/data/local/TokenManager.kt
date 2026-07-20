@@ -25,6 +25,7 @@ class TokenManager @Inject constructor(
         private val KEY_USER_EMAIL = stringPreferencesKey("user_email")
         private val KEY_USER_ROLE = stringPreferencesKey("user_role")
         private val KEY_USER_AVATAR = stringPreferencesKey("user_avatar")
+        private val KEY_COMETCHAT_TOKEN = stringPreferencesKey("cometchat_auth_token")
     }
 
     fun getToken(): Flow<String?> = context.dataStore.data.map { it[KEY_TOKEN] }
@@ -39,13 +40,16 @@ class TokenManager @Inject constructor(
 
     fun getUserAvatar(): Flow<String?> = context.dataStore.data.map { it[KEY_USER_AVATAR] }
 
+    fun getCometChatToken(): Flow<String?> = context.dataStore.data.map { it[KEY_COMETCHAT_TOKEN] }
+
     suspend fun saveAuth(
         token: String,
         userId: String,
         userName: String,
         email: String,
         role: String,
-        avatarUrl: String?
+        avatarUrl: String?,
+        cometchatToken: String? = null
     ) {
         context.dataStore.edit { prefs ->
             prefs[KEY_TOKEN] = token
@@ -54,6 +58,7 @@ class TokenManager @Inject constructor(
             prefs[KEY_USER_EMAIL] = email
             prefs[KEY_USER_ROLE] = role
             if (avatarUrl != null) prefs[KEY_USER_AVATAR] = avatarUrl
+            if (!cometchatToken.isNullOrBlank()) prefs[KEY_COMETCHAT_TOKEN] = cometchatToken
         }
     }
 

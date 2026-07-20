@@ -21,6 +21,19 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true
         }
       }
-    }
+    },
+    esbuild: {
+      jsx: 'automatic',
+      jsxImportSource: 'react',
+    },
+    optimizeDeps: {
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        '@cometchat/chat-uikit-react',
+        '@cometchat/chat-sdk-javascript',
+      ],
+    },
   }
 })

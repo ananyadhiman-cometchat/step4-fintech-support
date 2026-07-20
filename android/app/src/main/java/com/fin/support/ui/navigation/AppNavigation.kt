@@ -20,12 +20,15 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.fin.support.ui.screen.auth.LoginScreen
 import com.fin.support.ui.screen.chat.ChatScreen
+import com.fin.support.ui.screen.chat.MessagesScreen
 import com.fin.support.ui.screen.dashboard.DashboardScreen
 import com.fin.support.ui.screen.profile.ProfileScreen
 import com.fin.support.ui.screen.ticket.TicketCreateScreen
@@ -47,7 +50,7 @@ val bottomNavItems = listOf(
     BottomNavItem("home", "Home", Icons.Default.Home),
     BottomNavItem("ticket_list", "Tickets", Icons.Default.ConfirmationNumber),
     BottomNavItem("transaction_list", "Transactions", Icons.Default.Receipt),
-    BottomNavItem("chat", "Chat", Icons.Default.Chat),
+    BottomNavItem("conversations", "Chat", Icons.Default.Chat),
     BottomNavItem("profile", "Profile", Icons.Default.Person)
 )
 
@@ -128,8 +131,33 @@ fun AppNavigation() {
                 val id = back.arguments?.getString("transactionId") ?: return@composable
                 TransactionDetailScreen(navController = navController, transactionId = id)
             }
-            composable("chat") {
-                ChatScreen()
+            // Chat tab — E2E harness expects route "conversations" → CometChatConversations
+            composable("conversations") {
+                ChatScreen(navController = navController)
+            }
+            // 1:1 / group message thread — navigated to from conversations list
+            composable(
+                route = "chat_thread?userId={userId}&groupId={groupId}",
+                arguments = listOf(
+                    navArgument("userId") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    },
+                    navArgument("groupId") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    }
+                )
+            ) { back ->
+                val userId = back.arguments?.getString("userId")
+                val groupId = back.arguments?.getString("groupId")
+                MessagesScreen(
+                    userId = userId,
+                    groupId = groupId,
+                    onBackPress = { navController.popBackStack() }
+                )
             }
             composable("profile") {
                 ProfileScreen(
