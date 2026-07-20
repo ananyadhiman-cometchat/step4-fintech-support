@@ -15,6 +15,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.cometchat.chat.core.Call
 import com.cometchat.chat.core.CometChat
 import com.cometchat.uikit.compose.presentation.incomingcall.ui.CometChatIncomingCall
@@ -40,15 +44,33 @@ class MainActivity : ComponentActivity() {
                     // chatuikit-compose-android 6.0.3.) So the app owns the incoming-call state and
                     // mounts the overlay only while a call is actually ringing.
                     var incomingCall by remember { mutableStateOf<Call?>(null) }
+                    // Register the call listener ONLY once the SDK is initialised and a user is
+                    // logged in. FinApplication.onCreate() kicks off CometChatUIKit.init()
+                    // ASYNCHRONOUSLY, but this DisposableEffect runs at FIRST COMPOSITION — which
+                    // wins that race. A listener added before init completes is DEAD: it is never
+                    // invoked, so a real incoming call rings nothing and the callee never sees an
+                    // Accept button. (Same race as AuthViewModel's property initializer; the general
+                    // rule is to touch the CometChat SDK only after init/login has completed.)
                     DisposableEffect(Unit) {
                         val listenerId = "fin-main-incoming-call"
-                        CometChat.addCallListener(listenerId, object : CometChat.CallListener() {
-                            override fun onIncomingCallReceived(call: Call) { incomingCall = call }
-                            override fun onIncomingCallCancelled(call: Call) { incomingCall = null }
-                            override fun onOutgoingCallAccepted(call: Call) {}
-                            override fun onOutgoingCallRejected(call: Call) {}
-                        })
-                        onDispose { CometChat.removeCallListener(listenerId) }
+                        var registered = false
+                        val scope = CoroutineScope(Dispatchers.Main)
+                        val job = scope.launch {
+                            while (runCatching { CometChat.getLoggedInUser() }.getOrNull() == null) {
+                                delay(500)
+                            }
+                            CometChat.addCallListener(listenerId, object : CometChat.CallListener() {
+                                override fun onIncomingCallReceived(call: Call) { incomingCall = call }
+                                override fun onIncomingCallCancelled(call: Call) { incomingCall = null }
+                                override fun onOutgoingCallAccepted(call: Call) {}
+                                override fun onOutgoingCallRejected(call: Call) {}
+                            })
+                            registered = true
+                        }
+                        onDispose {
+                            job.cancel()
+                            if (registered) CometChat.removeCallListener(listenerId)
+                        }
                     }
                     Box(modifier = Modifier.fillMaxSize()) {
                         Surface(
