@@ -55,8 +55,6 @@ public class DataSeeder implements CommandLineRunner {
         log.info("  manager  : carol.mgr@fin.io");
         log.info("  admin    : admin@fin.io");
         log.info("  guest    : eve.guest@fin.io");
-        log.info("  chat-a   : chat-a@fin.io");
-        log.info("  chat-b   : chat-b@fin.io");
     }
 
     private void seedUsers() {
@@ -67,8 +65,6 @@ public class DataSeeder implements CommandLineRunner {
         upsertUser("fin-usr-003", "Carol Martinez",  "carol.mgr@fin.io",    User.Role.manager,  "https://i.pravatar.cc/150?u=fin-usr-003", hash);
         upsertUser("fin-usr-004", "David Osei",      "admin@fin.io",        User.Role.admin,    "https://i.pravatar.cc/150?u=fin-usr-004", hash);
         upsertUser("fin-usr-005", "Eve Tanaka",      "eve.guest@fin.io",    User.Role.guest,    "https://i.pravatar.cc/150?u=fin-usr-005", hash);
-        upsertUser("fin-cha-001", "Chat Alpha",      "chat-a@fin.io",       User.Role.customer, "https://i.pravatar.cc/150?u=fin-cha-001", hash);
-        upsertUser("fin-chb-001", "Chat Beta",       "chat-b@fin.io",       User.Role.customer, "https://i.pravatar.cc/150?u=fin-chb-001", hash);
     }
 
     private void upsertUser(String uid, String name, String email, User.Role role, String avatarUrl, String hash) {
@@ -85,7 +81,7 @@ public class DataSeeder implements CommandLineRunner {
         upsertTransaction("fin-txn-001", "fin-usr-001", "250.00",  "USD", TransactionType.debit,    TransactionStatus.completed,  "Netflix Subscription",         "REF-NF-2026-001", "https://picsum.photos/seed/fin-txn-001/64/64");
         upsertTransaction("fin-txn-002", "fin-usr-001", "1500.00", "USD", TransactionType.transfer,  TransactionStatus.pending,    "Wire Transfer to Savings",     "REF-WT-2026-002", "https://picsum.photos/seed/fin-txn-002/64/64");
         upsertTransaction("fin-txn-003", "fin-usr-001", "89.99",   "USD", TransactionType.debit,    TransactionStatus.failed,     "Online Purchase – TechMart",   "REF-TM-2026-003", "https://picsum.photos/seed/fin-txn-003/64/64");
-        upsertTransaction("fin-txn-004", "fin-cha-001", "300.00",  "USD", TransactionType.credit,   TransactionStatus.processing, "Payroll Deposit",              "REF-PD-2026-004", "https://picsum.photos/seed/fin-txn-004/64/64");
+        upsertTransaction("fin-txn-004", "fin-usr-001", "300.00",  "USD", TransactionType.credit,   TransactionStatus.processing, "Payroll Deposit",              "REF-PD-2026-004", "https://picsum.photos/seed/fin-txn-004/64/64");
         upsertTransaction("fin-txn-005", "fin-usr-001", "89.99",   "USD", TransactionType.refund,   TransactionStatus.refunded,   "Refund – TechMart dispute",    "REF-RF-2026-005", "https://picsum.photos/seed/fin-txn-005/64/64");
     }
 
@@ -113,7 +109,7 @@ public class DataSeeder implements CommandLineRunner {
                 + "email and password work fine on the web portal. Password reset emails arrive but do not change "
                 + "the outcome. Device: iPhone 15, app version 2.4.1.",
                 TicketCategory.account_access,      TicketPriority.medium,   TicketStatus.in_progress,    "fin-usr-002", null,          "https://picsum.photos/seed/fin-tkt-002/400/300");
-        upsertTicket("fin-tkt-003", "fin-cha-001", "Suspicious charge on account",
+        upsertTicket("fin-tkt-003", "fin-usr-001", "Suspicious charge on account",
                 "There is a USD 1,500.00 wire transfer to an account I do not recognise, dated 18 July. I did not "
                 + "authorise it and I still have my card. Please freeze the account, open a fraud investigation "
                 + "and confirm whether any other transfers were attempted.",
@@ -123,7 +119,7 @@ public class DataSeeder implements CommandLineRunner {
                 + "domestic wires at USD 15.00. Could you clarify which fee applies and refund the difference if "
                 + "the lower rate is correct?",
                 TicketCategory.product_inquiry,     TicketPriority.low,      TicketStatus.resolved,       "fin-usr-002", "fin-txn-002", "https://picsum.photos/seed/fin-tkt-004/400/300");
-        upsertTicket("fin-tkt-005", "fin-cha-001", "Duplicate charge on credit card",
+        upsertTicket("fin-tkt-005", "fin-usr-001", "Duplicate charge on credit card",
                 "The same USD 42.10 subscription charge posted twice on 11 July, roughly a minute apart, with two "
                 + "different reference codes. I only authorised one. I cancelled this ticket after the merchant "
                 + "refunded the duplicate directly.",

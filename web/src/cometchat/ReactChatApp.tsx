@@ -7,6 +7,9 @@ import {
   CometChatMessageList,
   CometChatMessageComposer,
   CometChatIncomingCall,
+  CometChatOngoingCall,
+  CometChatCallEvents,
+  CallingExtension,
 } from '@cometchat/chat-uikit-react'
 import { CometChat } from '@cometchat/chat-sdk-javascript'
 
@@ -22,6 +25,11 @@ async function initOnce(appId: string, region: string, authKey: string): Promise
         .setRegion(region)
         .setAuthKey(authKey)
         .subscribePresenceForAllUsers()
+        // REQUIRED for calling. Without the calls extension registered, CometChatCallButtons still
+        // renders and CometChat.initiateCall still places a call (so the callee rings and the thread
+        // logs "Call Answered"), but the kit never wires its call surfaces or fires its call events —
+        // so no participant ever reaches an in-call screen. Calling looks wired and is not.
+        .setCallsExtension(new CallingExtension())
         .build()
       await CometChatUIKit.init(settings)
     })()
@@ -55,6 +63,25 @@ export default function ReactChatApp({ appId, region, authKey, authToken }: Prop
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [activeConversation, setActiveConversation] = useState<CometChat.Conversation | null>(null)
+  // Live call session for CometChatOngoingCall (it requires a sessionID). MUST be declared here with
+  // the other hooks: this component returns early for the error and !ready states, so a hook placed
+  // after those returns runs conditionally and React throws #310 ("rendered more hooks than during
+  // the previous render") — which crashes the island, so the SDK never initialises and every
+  // downstream check (chat, calls, vision) fails.
+  const [ongoingSessionId, setOngoingSessionId] = useState<string | null>(null)
+
+  useEffect(() => {
+    const started = CometChatCallEvents.ccCallAccepted.subscribe((call: CometChat.Call) => {
+      setOngoingSessionId(call.getSessionId())
+    })
+    const ended = CometChatCallEvents.ccCallEnded.subscribe(() => setOngoingSessionId(null))
+    const rejected = CometChatCallEvents.ccCallRejected.subscribe(() => setOngoingSessionId(null))
+    return () => {
+      started.unsubscribe()
+      ended.unsubscribe()
+      rejected.unsubscribe()
+    }
+  }, [])
 
   useEffect(() => {
     initOnce(appId, region, authKey)
@@ -94,6 +121,15 @@ export default function ReactChatApp({ appId, region, authKey, authToken }: Prop
         call arrives. The call-overlay CSS in main.css pins it to fixed/full-viewport.
       */}
       <CometChatIncomingCall />
+
+      {/*
+        THE IN-CALL SCREEN. Without this, calling looks wired but no participant ever sees a call:
+        the button places the call, the callee's ring UI appears and Accept works, and the thread even
+        logs "Outgoing Call"/"Call Answered" — while NEITHER side gets a call surface. That is what
+        verify's two-party matrix caught (callConnected=false with both ends answered). CometChatOngoingCall
+        requires the sessionID, so the session is tracked off the kit's own call events.
+      */}
+      {ongoingSessionId && <CometChatOngoingCall sessionID={ongoingSessionId} />}
 
       {/* Left: conversation list (/conversations harness hook) */}
       <div
