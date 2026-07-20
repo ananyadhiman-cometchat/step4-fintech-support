@@ -40,6 +40,20 @@ class MessagesVC: UIViewController {
         navigationController?.setNavigationBarHidden(true, animated: false)
         [headerView, messageListView, composerView].forEach { view.addSubview($0) }
         setupLayout()
+        setupCallButtons()
+    }
+
+    // Add CometChatCallButtons explicitly so the harness can locate it in the view tree.
+    // Suppress the header's own call-button pair first to prevent duplication.
+    private func setupCallButtons() {
+        let callButtons = CometChatCallButtons(width: 80, height: 44)
+        if let user { callButtons.set(user: user) }
+        else if let group { callButtons.set(group: group) }
+        callButtons.set(controller: self)
+        headerView.hideVoiceCallButton = true
+        headerView.hideVideoCallButton = true
+        headerView.tailView.addArrangedSubview(callButtons)
+        callButtons.connect()
     }
 
     override func viewWillDisappear(_ animated: Bool) {

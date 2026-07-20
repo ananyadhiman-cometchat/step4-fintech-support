@@ -1,6 +1,7 @@
 import Foundation
 import CometChatUIKitSwift
 import CometChatSDK
+import CometChatCallsSDK
 
 final class CometChatManager {
     static let shared = CometChatManager()
@@ -35,9 +36,22 @@ final class CometChatManager {
                 switch result {
                 case .success(let ok):
                     self?.isInitialized = ok
-                    if ok, let token = self?.pendingAuthToken {
-                        self?.pendingAuthToken = nil
-                        self?.loginWithToken(token) { _ in }
+                    if ok {
+                        // CometChatCallsSDK is an explicit pod (UIKitSwift 5.1 does not bundle it),
+                        // so it needs its own init call to wire WebRTC and the calls engine.
+                        let callSettings = CallAppSettingsBuilder()
+                            .setAppId(appID)
+                            .setRegion(region)
+                            .build()
+                        CometChatCalls.init(callsAppSettings: callSettings, onSuccess: { _ in
+                            print("[CometChat] Calls SDK initialized")
+                        }, onError: { error in
+                            print("[CometChat] Calls SDK init failed: \(error?.errorDescription ?? "")")
+                        })
+                        if let token = self?.pendingAuthToken {
+                            self?.pendingAuthToken = nil
+                            self?.loginWithToken(token) { _ in }
+                        }
                     }
                     completion(ok)
                 case .failure(let error):
