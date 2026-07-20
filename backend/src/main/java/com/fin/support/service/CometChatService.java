@@ -65,11 +65,15 @@ public class CometChatService {
             body.put("tags", tags);
         }
 
-        int status = httpPost("/users", body);
-        if (status == 200 || status == 201 || status == 409) {
+        HttpResponse<String> resp = httpPostResponse("/users", body);
+        int status = resp.statusCode();
+        if (status == 200 || status == 201 || isAlreadyExists(resp)) {
             log.debug("CometChat ensureUser uid={} status={}", user.getUid(), status);
         } else {
-            throw new RuntimeException("CometChat createUser returned HTTP " + status);
+            // include the body — a bare status hides WHICH error this was, and the already-exists
+            // case is only distinguishable by error.code.
+            throw new RuntimeException("CometChat createUser returned HTTP " + status
+                    + " body=" + String.valueOf(resp.body()));
         }
     }
 
@@ -92,10 +96,27 @@ public class CometChatService {
         return "";
     }
 
-    private int httpPost(String path, Map<String, Object> body) throws Exception {
+    private HttpResponse<String> httpPostResponse(String path, Map<String, Object> body) throws Exception {
         String json = objectMapper.writeValueAsString(body);
         String url = baseUrl() + path;
-        return HTTP.send(buildRequest(url, json), HttpResponse.BodyHandlers.ofString()).statusCode();
+        return HTTP.send(buildRequest(url, json), HttpResponse.BodyHandlers.ofString());
+    }
+
+    /**
+     * True when a createUser response means "this uid already exists" — which CometChat signals with
+     * HTTP 400 + error.code ERR_UID_ALREADY_EXISTS, NOT the conventional 409 Conflict. Treating only
+     * 409 as already-exists makes createUser non-idempotent: the FIRST login for a user succeeds (201)
+     * and every login after that throws, so the user gets an empty cometchat_auth_token and their chat
+     * silently stops working.
+     */
+    private boolean isAlreadyExists(HttpResponse<String> resp) {
+        if (resp.statusCode() == 409) {
+            return true;
+        }
+        if (resp.statusCode() != 400 || resp.body() == null) {
+            return false;
+        }
+        return resp.body().contains("ERR_UID_ALREADY_EXISTS");
     }
 
     private HttpRequest buildRequest(String url, String jsonBody) {
