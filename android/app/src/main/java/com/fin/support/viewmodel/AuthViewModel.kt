@@ -30,7 +30,16 @@ class AuthViewModel @Inject constructor(
     val uiState: StateFlow<AuthUiState> = _uiState
 
     // True once CometChat has a logged-in user (either restored or freshly authenticated).
-    private val _cometChatReady = MutableStateFlow(CometChatUIKit.getLoggedInUser() != null)
+    //
+    // MUST NOT call the SDK here. This is a property initializer, so it runs the instant Hilt
+    // constructs the ViewModel — which races FinApplication's CometChatUIKit.init(), an ASYNC
+    // callback-based call. Losing that race threw
+    //   RuntimeException: Please call the CometChat.init() method ... before calling any other
+    //   methods related to CometChat
+    // from CometChatUIKit.getLoggedInUser(), killing the process on launch: the app never appeared
+    // and the demo screenshot caught whatever was on the emulator instead. Start false; the real
+    // value is established by ensureCometChatLogin() and by the login/logout paths below.
+    private val _cometChatReady = MutableStateFlow(false)
     val cometChatReady: StateFlow<Boolean> = _cometChatReady.asStateFlow()
 
     val currentUser: StateFlow<CurrentUser?> = combine(
@@ -65,7 +74,7 @@ class AuthViewModel @Inject constructor(
             _uiState.value = AuthUiState(isLoading = true)
             when (val result = authRepository.login(email.trim(), password)) {
                 is Result.Success -> {
-                    _cometChatReady.value = CometChatUIKit.getLoggedInUser() != null
+                    _cometChatReady.value = runCatching { CometChatUIKit.getLoggedInUser() != null }.getOrDefault(false)
                     _uiState.value = AuthUiState()
                     onSuccess()
                 }
@@ -93,7 +102,7 @@ class AuthViewModel @Inject constructor(
         if (_cometChatReady.value) return
         viewModelScope.launch {
             authRepository.ensureCometChatLogin()
-            _cometChatReady.value = CometChatUIKit.getLoggedInUser() != null
+            _cometChatReady.value = runCatching { CometChatUIKit.getLoggedInUser() != null }.getOrDefault(false)
         }
     }
 
