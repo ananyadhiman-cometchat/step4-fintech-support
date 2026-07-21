@@ -60,11 +60,15 @@ public class DataSeeder implements CommandLineRunner {
     private void seedUsers() {
         String hash = passwordEncoder.encode(seedPassword);
 
-        upsertUser("fin-usr-001", "Alice Chen",      "alice@fin.io",        User.Role.customer, "https://i.pravatar.cc/150?u=fin-usr-001", hash);
-        upsertUser("fin-usr-002", "Bob Kapoor",      "bob.agent@fin.io",    User.Role.agent,    "https://i.pravatar.cc/150?u=fin-usr-002", hash);
-        upsertUser("fin-usr-003", "Carol Martinez",  "carol.mgr@fin.io",    User.Role.manager,  "https://i.pravatar.cc/150?u=fin-usr-003", hash);
-        upsertUser("fin-usr-004", "David Osei",      "admin@fin.io",        User.Role.admin,    "https://i.pravatar.cc/150?u=fin-usr-004", hash);
-        upsertUser("fin-usr-005", "Eve Tanaka",      "eve.guest@fin.io",    User.Role.guest,    "https://i.pravatar.cc/150?u=fin-usr-005", hash);
+        upsertUser("fin-usr-001", "Alice Chen",      "alice@fin.io",        User.Role.customer, "https://i.pravatar.cc/150?img=5", hash);
+        // Use EXPLICIT pravatar image numbers (?img=N), NOT ?u=<seed>. pravatar hashes the ?u seed
+        // onto only ~70 images, so different uids collide onto the SAME face — e.g. fin-usr-002 and
+        // fin-usr-003 both resolved to one image, so Bob and Carol showed identical avatars in chat.
+        // Distinct ?img=N values guarantee distinct, stable faces (and let us gender-match the names).
+        upsertUser("fin-usr-002", "Bob Kapoor",      "bob.agent@fin.io",    User.Role.agent,    "https://i.pravatar.cc/150?img=12", hash);
+        upsertUser("fin-usr-003", "Carol Martinez",  "carol.mgr@fin.io",    User.Role.manager,  "https://i.pravatar.cc/150?img=24", hash);
+        upsertUser("fin-usr-004", "David Osei",      "admin@fin.io",        User.Role.admin,    "https://i.pravatar.cc/150?img=51", hash);
+        upsertUser("fin-usr-005", "Eve Tanaka",      "eve.guest@fin.io",    User.Role.guest,    "https://i.pravatar.cc/150?img=25", hash);
     }
 
     private void upsertUser(String uid, String name, String email, User.Role role, String avatarUrl, String hash) {

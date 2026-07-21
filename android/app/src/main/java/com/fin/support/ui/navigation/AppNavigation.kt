@@ -163,8 +163,14 @@ fun AppNavigation() {
                 ProfileScreen(
                     navController = navController,
                     onLogout = {
+                        // popUpTo(0) pops destination id 0 — which is not a real destination, so it
+                        // unwinds the WHOLE stack including the graph host and finishes the
+                        // activity instead of landing on "login". Pop to the graph's start
+                        // destination inclusively: that clears every app screen but leaves the
+                        // NavHost intact for the login destination to render into.
                         navController.navigate("login") {
-                            popUpTo(0) { inclusive = true }
+                            popUpTo(navController.graph.findStartDestination().id) { inclusive = true }
+                            launchSingleTop = true
                         }
                     }
                 )

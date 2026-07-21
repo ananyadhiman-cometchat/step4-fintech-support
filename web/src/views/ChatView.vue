@@ -16,6 +16,11 @@ onMounted(() => {
   const el = containerEl.value
   if (!el) return
   const ccToken = localStorage.getItem('fin_cc_token') ?? ''
+  // Pass the CURRENT app user's uid so the island can detect (and correct) a CometChat SDK session
+  // left behind by a different user after an account switch — otherwise the new user's chat shows the
+  // previous user's conversations/contacts.
+  let uid = ''
+  try { uid = JSON.parse(localStorage.getItem('fin_user') ?? '{}').uid ?? '' } catch { uid = '' }
   reactRoot = createRoot(el)
   reactRoot.render(
     React.createElement(ReactChatApp, {
@@ -23,6 +28,7 @@ onMounted(() => {
       region: import.meta.env.VITE_COMETCHAT_REGION,
       authKey: import.meta.env.VITE_COMETCHAT_AUTH_KEY,
       authToken: ccToken,
+      uid,
     })
   )
 })

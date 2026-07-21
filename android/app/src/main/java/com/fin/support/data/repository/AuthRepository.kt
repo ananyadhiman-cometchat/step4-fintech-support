@@ -50,7 +50,19 @@ class AuthRepository @Inject constructor(
     }
 
     suspend fun logout() {
-        logoutCometChat()
+        // CometChat logout is BEST-EFFORT and must never be able to strand the local session.
+        //
+        // CometChatUIKit.logout() throws SYNCHRONOUSLY — "Please call the CometChat.init() method
+        // ... before calling any other methods" — when the SDK was never initialised, e.g. the app
+        // was relaunched and the async init in FinApplication.onCreate() has not finished (or
+        // failed). That throw escapes the callback-based wrapper below, so it was NOT caught by the
+        // onError path: it killed the process outright and clearAuth() was never reached. The
+        // user-visible result was Sign Out dumping you to the launcher and the NEXT launch still
+        // being signed in as the previous user — i.e. sign-out did not sign you out.
+        //
+        // Clearing local auth is the part that actually has to happen, so it runs unconditionally.
+        runCatching { logoutCometChat() }
+            .onFailure { Log.w("AuthRepository", "CometChat logout skipped: ${it.message}") }
         tokenManager.clearAuth()
     }
 
@@ -67,10 +79,18 @@ class AuthRepository @Inject constructor(
      * Called when the SDK session expires after app restart.
      */
     suspend fun ensureCometChatLogin() {
-        if (CometChatUIKit.getLoggedInUser() != null) return
+        // These SDK entry points THROW ("Please call the CometChat.init() method ...") rather than
+        // returning null whenever init has not completed: the app was built without CometChat
+        // credentials, init failed, or the Chat tab was opened before the async init in
+        // FinApplication.onCreate() finished. Uncaught, that takes the whole PROCESS down — opening
+        // Chat threw the user out to the launcher. Chat being unavailable must degrade to an empty
+        // chat screen, never to a crash.
+        val logged = runCatching { CometChatUIKit.getLoggedInUser() }.getOrNull()
+        if (logged != null) return
         val token = tokenManager.getCometChatToken().firstOrNull()
         if (!token.isNullOrBlank()) {
-            loginCometChat(token)
+            runCatching { loginCometChat(token) }
+                .onFailure { Log.w("AuthRepository", "CometChat login unavailable: ${it.message}") }
         }
     }
 

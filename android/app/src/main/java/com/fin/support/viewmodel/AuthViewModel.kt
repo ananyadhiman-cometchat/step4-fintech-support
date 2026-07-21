@@ -42,6 +42,13 @@ class AuthViewModel @Inject constructor(
     private val _cometChatReady = MutableStateFlow(false)
     val cometChatReady: StateFlow<Boolean> = _cometChatReady.asStateFlow()
 
+    // Set once a connect attempt has FINISHED, whatever the outcome. Without it, "not ready" is
+    // indistinguishable from "still connecting", so the chat screen spins forever when chat is
+    // genuinely unavailable (e.g. the APK was built with blank CometChat credentials) — which is
+    // the "chat doesn't open or show anything" symptom. A finished-but-not-ready state has to say so.
+    private val _cometChatChecked = MutableStateFlow(false)
+    val cometChatChecked: StateFlow<Boolean> = _cometChatChecked.asStateFlow()
+
     val currentUser: StateFlow<CurrentUser?> = combine(
         authRepository.getToken(),
         authRepository.getUserId(),
@@ -103,6 +110,7 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             authRepository.ensureCometChatLogin()
             _cometChatReady.value = runCatching { CometChatUIKit.getLoggedInUser() != null }.getOrDefault(false)
+            _cometChatChecked.value = true
         }
     }
 

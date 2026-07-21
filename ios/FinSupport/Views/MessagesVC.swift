@@ -52,7 +52,25 @@ class MessagesVC: UIViewController {
         callButtons.set(controller: self)
         headerView.hideVoiceCallButton = true
         headerView.hideVideoCallButton = true
-        headerView.tailView.addArrangedSubview(callButtons)
+
+        // Mount the buttons in OUR OWN view, constrained against the header — NOT into
+        // headerView.tailView.
+        //
+        // Adding them as an arranged subview of the kit header's tailView silently does nothing:
+        // the header re-lays-out its own tail content, so the buttons never appear (the view tree
+        // showed no call-button node at all, only message-bubble call events). Un-hiding the
+        // header's built-in pair doesn't help either — the kit only populates those when its
+        // calling data-source is registered, which this app's explicit-pod calls setup never does.
+        // Owning the constraints is the only arrangement that actually renders, and it keeps iOS
+        // consistent with web and Android, which both expose voice+video on the thread.
+        view.addSubview(callButtons)
+        callButtons.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            callButtons.trailingAnchor.constraint(equalTo: headerView.trailingAnchor, constant: -12),
+            callButtons.centerYAnchor.constraint(equalTo: headerView.centerYAnchor),
+            callButtons.widthAnchor.constraint(equalToConstant: 80),
+            callButtons.heightAnchor.constraint(equalToConstant: 44),
+        ])
         callButtons.connect()
     }
 

@@ -3,6 +3,7 @@ import {
   CometChatUIKit,
   UIKitSettingsBuilder,
   CometChatConversations,
+  CometChatUsers,
   CometChatMessageHeader,
   CometChatMessageList,
   CometChatMessageComposer,
@@ -37,9 +38,19 @@ async function initOnce(appId: string, region: string, authKey: string): Promise
   return ccInitPromise
 }
 
-async function loginOnce(authToken: string): Promise<void> {
+async function loginOnce(authToken: string, expectedUid: string): Promise<void> {
   const existing = await CometChatUIKit.getLoggedinUser()
-  if (existing) return
+  if (existing) {
+    // Already the RIGHT user — nothing to do.
+    if (!expectedUid || existing.getUid() === expectedUid) return
+    // A DIFFERENT user is still logged into the CometChat SDK. This happens when the app switched
+    // accounts in the same browser: the Vue store's logout() only clears its own localStorage tokens
+    // and never calls CometChatUIKit.logout(), so the previous user's SDK session survives. Without
+    // this branch, loginOnce saw a logged-in user and returned early, so the new user's chat rendered
+    // the PREVIOUS user's conversations and contacts under scrambled names (e.g. after signing in as
+    // Bob, messages appeared to go to Alice's other contacts). Log the stale user out first.
+    await CometChatUIKit.logout().catch(() => {})
+  }
   if (ccLoginInFlight) {
     await ccLoginInFlight
     return
@@ -57,9 +68,10 @@ interface Props {
   region: string
   authKey: string
   authToken: string
+  uid: string
 }
 
-export default function ReactChatApp({ appId, region, authKey, authToken }: Props) {
+export default function ReactChatApp({ appId, region, authKey, authToken, uid }: Props) {
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [activeConversation, setActiveConversation] = useState<CometChat.Conversation | null>(null)
@@ -69,6 +81,12 @@ export default function ReactChatApp({ appId, region, authKey, authToken }: Prop
   // the previous render") — which crashes the island, so the SDK never initialises and every
   // downstream check (chat, calls, vision) fails.
   const [ongoingSessionId, setOngoingSessionId] = useState<string | null>(null)
+  // Left pane: existing threads vs the contact directory. Without a directory a user with no prior
+  // conversation sees an empty list and has NO WAY to start a chat — and therefore no way to place a
+  // call either, since calls are initiated from inside a conversation. Chat only ever "worked" in
+  // testing because the harness seeded a thread out of band.
+  const [pane, setPane] = useState<'chats' | 'contacts'>('chats')
+  const [pickedUser, setPickedUser] = useState<CometChat.User | null>(null)
 
   useEffect(() => {
     const started = CometChatCallEvents.ccCallAccepted.subscribe((call: CometChat.Call) => {
@@ -85,7 +103,7 @@ export default function ReactChatApp({ appId, region, authKey, authToken }: Prop
 
   useEffect(() => {
     initOnce(appId, region, authKey)
-      .then(() => loginOnce(authToken))
+      .then(() => loginOnce(authToken, uid))
       .then(() => setReady(true))
       .catch((e: unknown) => {
         const msg = e instanceof Error ? e.message : String(e)
@@ -111,7 +129,8 @@ export default function ReactChatApp({ appId, region, authKey, authToken }: Prop
 
   const conversationWith = activeConversation?.getConversationWith()
   const isUserConv = activeConversation?.getConversationType() === 'user'
-  const activeUser = conversationWith && isUserConv ? (conversationWith as CometChat.User) : undefined
+  const activeUser = pickedUser
+    ?? (conversationWith && isUserConv ? (conversationWith as CometChat.User) : undefined)
   const activeGroup = conversationWith && !isUserConv ? (conversationWith as CometChat.Group) : undefined
 
   return (
@@ -143,9 +162,44 @@ export default function ReactChatApp({ appId, region, authKey, authToken }: Prop
           overflow: 'hidden',
         }}
       >
-        <CometChatConversations
-          onItemClick={(conv: CometChat.Conversation) => setActiveConversation(conv)}
-        />
+        <div style={{ display: 'flex', flexShrink: 0, borderBottom: '1px solid #e2e8f0' }}>
+          {(['chats', 'contacts'] as const).map((t) => (
+            <button
+              key={t}
+              data-testid={`cc-tab-${t}`}
+              onClick={() => setPane(t)}
+              style={{
+                flex: 1, padding: '10px 8px', border: 'none', cursor: 'pointer',
+                background: pane === t ? '#fff' : '#f8fafc',
+                color: pane === t ? '#0f172a' : '#64748b',
+                fontWeight: pane === t ? 600 : 500, fontSize: '13px',
+                borderBottom: pane === t ? '2px solid #2563eb' : '2px solid transparent',
+              }}
+            >
+              {t === 'chats' ? 'Chats' : 'Contacts'}
+            </button>
+          ))}
+        </div>
+        <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+          {pane === 'chats' ? (
+            <CometChatConversations
+              onItemClick={(conv: CometChat.Conversation) => {
+                setPickedUser(null)
+                setActiveConversation(conv)
+              }}
+            />
+          ) : (
+            <CometChatUsers
+              onItemClick={(user: CometChat.User) => {
+                // Start a NEW thread with this contact: clear the conversation and drive the
+                // message view straight off the picked user.
+                setActiveConversation(null)
+                setPickedUser(user)
+                setPane('chats')
+              }}
+            />
+          )}
+        </div>
       </div>
 
       {/* Right: message thread (header + scrollable list + composer) */}
@@ -159,7 +213,11 @@ export default function ReactChatApp({ appId, region, authKey, authToken }: Prop
           minHeight: 0,
         }}
       >
-        {conversationWith ? (
+        {/* Key off the resolved participant, NOT the conversation: a contact picked from the
+            Contacts pane has no conversation yet (that is the whole point of starting one), so
+            gating on `conversationWith` left the thread closed and the pane stuck on
+            "Select a conversation" even though a user had been chosen. */}
+        {(activeUser || activeGroup) ? (
           <>
             {/* Header includes CometChatCallButtons for 1:1 user conversations */}
             <div style={{ flexShrink: 0 }}>

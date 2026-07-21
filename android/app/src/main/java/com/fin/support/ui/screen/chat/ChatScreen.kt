@@ -15,6 +15,18 @@ import androidx.navigation.NavController
 import com.cometchat.chat.models.Conversation
 import com.cometchat.chat.models.Group
 import com.cometchat.chat.models.User
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.cometchat.uikit.compose.presentation.users.ui.CometChatUsers
 import com.cometchat.uikit.compose.presentation.conversations.ui.CometChatConversations
 import com.fin.support.viewmodel.AuthViewModel
 
@@ -28,6 +40,7 @@ fun ChatScreen(
     viewModel: AuthViewModel = hiltViewModel()
 ) {
     val isReady by viewModel.cometChatReady.collectAsState()
+    val isChecked by viewModel.cometChatChecked.collectAsState()
 
     LaunchedEffect(Unit) {
         viewModel.ensureCometChatLogin()
@@ -40,24 +53,67 @@ fun ChatScreen(
                 .safeDrawingPadding(),
             contentAlignment = Alignment.Center
         ) {
-            CircularProgressIndicator()
+            // A connect attempt that has FINISHED without producing a session is not "loading" — it
+            // is a failure, and a permanent spinner is what made this read as "chat doesn't open or
+            // show anything". Say what happened instead.
+            if (isChecked) {
+                Text(
+                    text = "Chat is unavailable — could not connect to the messaging service.",
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .padding(32.dp)
+                        .testTag("chat-unavailable")
+                )
+            } else {
+                CircularProgressIndicator()
+            }
         }
         return
     }
 
-    Box(
+    // Chats = existing threads. Contacts = the directory you need to START one.
+    // Without the Contacts pane a user with no prior conversation sees an empty list and has NO WAY
+    // to open a chat — and therefore no way to place a call either, since calls are initiated from
+    // inside a conversation. Chat only ever looked working because the harness seeded a thread.
+    var showContacts by rememberSaveable { mutableStateOf(false) }
+
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .safeDrawingPadding()
     ) {
-        CometChatConversations(
-            onItemClick = { conversation: Conversation ->
-                when (val entity = conversation.conversationWith) {
-                    is User -> navController.navigate("chat_thread?userId=${entity.uid}")
-                    is Group -> navController.navigate("chat_thread?groupId=${entity.guid}")
-                    else -> {}
-                }
+        TabRow(selectedTabIndex = if (showContacts) 1 else 0) {
+            Tab(
+                selected = !showContacts,
+                onClick = { showContacts = false },
+                text = { Text("Chats") },
+                modifier = Modifier.testTag("chat-tab-chats")
+            )
+            Tab(
+                selected = showContacts,
+                onClick = { showContacts = true },
+                text = { Text("Contacts") },
+                modifier = Modifier.testTag("chat-tab-contacts")
+            )
+        }
+        Box(modifier = Modifier.fillMaxSize()) {
+            if (showContacts) {
+                CometChatUsers(
+                    onItemClick = { user: User ->
+                        navController.navigate("chat_thread?userId=${user.uid}")
+                    }
+                )
+            } else {
+                CometChatConversations(
+                    onItemClick = { conversation: Conversation ->
+                        when (val entity = conversation.conversationWith) {
+                            is User -> navController.navigate("chat_thread?userId=${entity.uid}")
+                            is Group -> navController.navigate("chat_thread?groupId=${entity.guid}")
+                            else -> {}
+                        }
+                    }
+                )
             }
-        )
+        }
     }
 }
