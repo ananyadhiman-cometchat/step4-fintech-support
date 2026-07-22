@@ -1,5 +1,11 @@
+# pipeline-gitignore v3 — harness-owned canonical root ignore. Patterns are UNANCHORED on purpose:
+# a pattern containing an inner slash is anchored to this directory (ios/Pods/ matches ONLY
+# <repo>/ios/Pods/), and every archetype nests its apps (R: mobile/ios/Pods/ — how dat committed
+# 19,471 CocoaPods files and pushed them). Bare dir names match at ANY depth.
 # Dependencies
 node_modules/
+Pods/
+vendor/
 
 # Python virtualenv
 .venv/
@@ -21,6 +27,11 @@ ios/Pods/
 **/.cxx/
 .expo/
 .kotlin/
+.dart_tool/
+# Xcode per-user state (dat had 72 tracked xcuserdatad files)
+xcuserdata/
+# Expo-generated typings
+expo-env.d.ts
 
 # Web build output. `dist/` is Vite/Vue's (and Angular's) output dir — tracked, it churns 100+
 # content-hashed asset files on EVERY build and bloats the public repo. The web Dockerfile builds it
